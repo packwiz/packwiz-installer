@@ -8,7 +8,7 @@ import okio.BufferedSource
 import okio.IOException
 
 class HttpUrlPath(private val url: HttpUrl, path: String? = null): PackwizPath<HttpUrlPath>(path) {
-	private fun build() = if (path == null) { url } else { url.newBuilder().addPathSegments(path).build() }
+	fun build() = if (path == null) { url } else { url.newBuilder().addPathSegments(path).build() }
 
 	@Throws(RequestException::class)
 	override fun source(clientHolder: ClientHolder): BufferedSource {

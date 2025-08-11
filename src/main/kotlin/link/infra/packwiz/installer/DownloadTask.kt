@@ -189,8 +189,8 @@ internal class DownloadTask private constructor(val metadata: IndexFile.File, va
 		}
 	}
 
-	fun download(packFolder: PackwizFilePath, clientHolder: ClientHolder) {
-		if (err != null) return
+	fun shouldDownload(packFolder: PackwizFilePath): Boolean {
+		if (err != null) return false
 
 		// Exclude wrong-side and optional false files
 		cachedFile?.let {
@@ -212,22 +212,30 @@ internal class DownloadTask private constructor(val metadata: IndexFile.File, va
 						else { CompletionStatus.SKIPPED_WRONG_SIDE }
 				}
 				it.cachedLocation = null
-				return
+				return false
 			}
 		}
-		if (alreadyUpToDate) return
+		if (alreadyUpToDate) return false
 
 		val destPath = metadata.destURI.rebase(packFolder)
 
 		// Don't update files marked with preserve if they already exist on disk
 		if (metadata.preserve) {
 			if (destPath.nioPath.toFile().exists()) {
-				return
+				return false
 			}
 		}
+		return true
+	}
+
+	fun download(packFolder: PackwizFilePath, clientHolder: ClientHolder) {
+		if (!shouldDownload(packFolder)) {
+			return
+		}
+
+		val destPath = metadata.destURI.rebase(packFolder)
 
 		// TODO: add .disabled support?
-
 		try {
 			val hash: Hash<*>
 			val fileHashFormat: HashFormat<*>
