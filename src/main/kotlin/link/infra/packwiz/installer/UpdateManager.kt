@@ -384,14 +384,7 @@ class UpdateManager internal constructor(private val opts: Options, val ui: IUse
             })?.build()
             url?.host?.let { host ->
                 if (task.shouldDownload(opts.packFolder) && task.metadata.destURI.filename.endsWith(".jar")) {
-                    val parts = host.split('.')
-                    val domain = if (parts.size > 2) {
-                        "${parts[parts.size - 2]}.${parts.last()}"
-                    } else {
-                        host
-                    }
-
-                    if (!TRUSTED_URLS.contains(domain)) {
+                    if (TRUSTED_URLS.stream().noneMatch { trusted -> host.endsWith(trusted) }) {
                         when (JOptionPane.showOptionDialog(
                             null, "URL: $url", "Untrusted JAR download",
                             JOptionPane.YES_NO_CANCEL_OPTION, JOptionPane.WARNING_MESSAGE, null, null, null
